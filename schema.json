@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Hone skill node",
+  "description": "Contract for one mental-calculation skill in graph.json's `skills` array.",
+  "type": "object",
+  "required": ["id", "name", "tier", "category", "trigger", "rule", "steps", "examples", "prerequisites", "drill", "lesson"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Stable kebab-case id; never change once shipped (edges reference it)." },
+    "name": { "type": "string" },
+    "tier": { "enum": ["foundation", "starter", "pro"] },
+    "category": { "type": "string", "examples": ["multiplication", "subtraction", "squaring", "division", "technique"] },
+    "trigger": { "type": "string", "description": "The pattern that tells the user THIS skill applies. The recognition half of the skill." },
+    "rule": { "type": "string", "description": "One-sentence statement of the method." },
+    "steps": { "type": "array", "items": { "type": "string" } },
+    "examples": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["problem", "work", "answer"],
+        "properties": {
+          "problem": { "type": "string" },
+          "work": { "type": "string", "description": "The shorthand a practiced user would actually think." },
+          "answer": { "type": ["number", "string"] }
+        }
+      }
+    },
+    "pitfalls": { "type": "array", "items": { "type": "string" } },
+    "prerequisites": { "type": "array", "items": { "type": "string" }, "description": "Skill ids the user should know first." },
+    "drill": {
+      "type": "object",
+      "required": ["generator", "count"],
+      "properties": {
+        "generator": { "type": "string", "description": "Pseudo-code the app uses to synthesize practice problems." },
+        "constraints": { "type": "string" },
+        "count": { "type": "integer" }
+      }
+    },
+    "lesson": { "type": "string", "description": "Relative path to the human-readable Markdown lesson." },
+    "viz": { "type": "string", "description": "Optional relative path to a self-contained animated HTML visualization. Accepts ?n=… deep-link params where it makes sense." },
+    "source": { "type": "string", "description": "Optional provenance, e.g. which crawl surfaced the skill." }
+  }
+}

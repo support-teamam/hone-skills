@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "updated": "2026-05-21",
+  "skillCount": 8,
+  "edgeCount": 6,
+  "minAppVersion": "1.0.0",
+  "note": "Pro clients poll this file; bump `version` whenever graph.json changes so the app knows to re-sync."
+}

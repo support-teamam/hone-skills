@@ -1,0 +1,196 @@
+{
+  "graphVersion": "0.1.0",
+  "updated": "2026-05-21",
+  "tiers": {
+    "foundation": "free — building blocks every other skill leans on",
+    "starter": "free — fast, demonstrable wins",
+    "pro": "Pro unlock — higher-leverage methods that generalize"
+  },
+  "edgeTypes": {
+    "prerequisite-of": "from must be learned before to",
+    "special-case-of": "from is a faster shortcut that the general method (to) also covers",
+    "competes-with": "from and to both solve the same problem; the real skill is choosing",
+    "generalizes-to": "from extends to the broader method (to)"
+  },
+  "skills": [
+    {
+      "id": "complement-subtraction",
+      "name": "Subtract from a power of 10",
+      "tier": "foundation",
+      "category": "subtraction",
+      "trigger": "Subtracting any number from 10, 100, 1000, 10000 …",
+      "rule": "All digits from 9, the last digit from 10.",
+      "steps": [
+        "Match the number to the power of 10 (1000 has 3 digits → use 3 digits of the subtrahend).",
+        "Replace every digit except the last with (9 − digit).",
+        "Replace the last digit with (10 − digit)."
+      ],
+      "examples": [
+        { "problem": "1000 − 364", "work": "9−3=6, 9−6=3, 10−4=6", "answer": 636 },
+        { "problem": "10000 − 4825", "work": "9−4=5, 9−8=1, 9−2=7, 10−5=5", "answer": 5175 }
+      ],
+      "pitfalls": ["If the number has a trailing 0, the 'last from 10' rule shifts to the last non-zero digit."],
+      "prerequisites": [],
+      "drill": { "generator": "10**k - randint(1, 10**k - 1)", "constraints": "k in 3..5", "count": 10 },
+      "lesson": "lessons/complement-subtraction.md"
+    },
+    {
+      "id": "doubling-halving",
+      "name": "Double one side, halve the other",
+      "tier": "foundation",
+      "category": "multiplication",
+      "trigger": "A product where one factor is even (especially ending in 2, 4, 6, 8 paired with a 5 or 0).",
+      "rule": "Halving one factor and doubling the other leaves the product unchanged — repeat until one factor is trivial.",
+      "steps": [
+        "Pick the factor that gets simpler when halved.",
+        "Halve it; double the other factor.",
+        "Repeat until one factor is a 5, 10, 50, 100 … then multiply."
+      ],
+      "examples": [
+        { "problem": "14 × 35", "work": "halve 14, double 35 → 7 × 70", "answer": 490 },
+        { "problem": "16 × 25", "work": "8 × 50 → 4 × 100", "answer": 400 }
+      ],
+      "pitfalls": ["Only halve the even factor; halving an odd number breaks the trick."],
+      "prerequisites": [],
+      "drill": { "generator": "choice([12,14,16,18,24,...]) * choice([15,25,35,45,5,50])", "constraints": "one even factor", "count": 10 },
+      "lesson": "lessons/doubling-halving.md"
+    },
+    {
+      "id": "mult-by-5",
+      "name": "Multiply by 5",
+      "tier": "starter",
+      "category": "multiplication",
+      "trigger": "Any number × 5.",
+      "rule": "× 10, then halve.",
+      "steps": ["Append a 0 (× 10).", "Halve the result."],
+      "examples": [
+        { "problem": "48 × 5", "work": "480 ÷ 2", "answer": 240 },
+        { "problem": "86 × 5", "work": "860 ÷ 2", "answer": 430 }
+      ],
+      "pitfalls": ["For odd numbers the halving leaves a .5 — e.g. 47 × 5 = 470 ÷ 2 = 235."],
+      "prerequisites": ["doubling-halving"],
+      "drill": { "generator": "randint(10, 999) * 5", "constraints": "", "count": 10 },
+      "lesson": "lessons/mult-by-5.md"
+    },
+    {
+      "id": "mult-by-11-2digit",
+      "name": "Multiply a 2-digit number by 11",
+      "tier": "starter",
+      "category": "multiplication",
+      "trigger": "11 × (any 2-digit number).",
+      "rule": "Split the digits apart; drop their sum in the middle.",
+      "steps": ["Take the two digits a, b.", "Middle = a + b.", "Answer = a | (a+b) | b.", "If a+b ≥ 10, carry the 1 into a."],
+      "examples": [
+        { "problem": "11 × 45", "work": "4 | 4+5 | 5", "answer": 495 },
+        { "problem": "11 × 63", "work": "6 | 6+3 | 3", "answer": 693 },
+        { "problem": "11 × 78", "work": "7 | 15 | 8 → carry → 8 | 5 | 8", "answer": 858 }
+      ],
+      "pitfalls": ["Forgetting to carry when a+b ≥ 10 is the #1 mistake."],
+      "prerequisites": [],
+      "drill": { "generator": "11 * randint(10, 99)", "constraints": "", "count": 10 },
+      "viz": "viz/mult-by-11-2digit.html",
+      "lesson": "lessons/mult-by-11-2digit.md"
+    },
+    {
+      "id": "square-ending-5",
+      "name": "Square a number ending in 5",
+      "tier": "starter",
+      "category": "squaring",
+      "trigger": "n5² where the number ends in 5.",
+      "rule": "Take the leading part n, compute n × (n+1), then append 25.",
+      "steps": ["Drop the 5; call the rest n.", "Compute n × (n+1).", "Write that, then tack on 25."],
+      "examples": [
+        { "problem": "35²", "work": "3×4 = 12, then 25", "answer": 1225 },
+        { "problem": "65²", "work": "6×7 = 42, then 25", "answer": 4225 },
+        { "problem": "85²", "work": "8×9 = 72, then 25", "answer": 7225 }
+      ],
+      "pitfalls": ["Always append exactly two digits (25), not one."],
+      "prerequisites": [],
+      "drill": { "generator": "(10*randint(1,9)+5)**2", "constraints": "", "count": 10 },
+      "lesson": "lessons/square-ending-5.md"
+    },
+    {
+      "id": "mult-near-base-100",
+      "name": "Multiply two numbers near 100 (base method)",
+      "tier": "pro",
+      "category": "multiplication",
+      "trigger": "Both factors close to 100 (e.g. 88–112).",
+      "rule": "Work with each number's distance from 100. Cross-add for the left part, multiply the distances for the right part.",
+      "steps": [
+        "Find each deficit from 100 (e.g. 97 → −3, 96 → −4).",
+        "Left part = one number minus the OTHER's deficit (97 − 4 = 93 — same either way).",
+        "Right part = product of the deficits (3 × 4 = 12), written as 2 digits.",
+        "Concatenate: 93 | 12 = 9312."
+      ],
+      "examples": [
+        { "problem": "97 × 96", "work": "deficits −3,−4 → 97−4=93 | 3×4=12", "answer": 9312 },
+        { "problem": "98 × 94", "work": "deficits −2,−6 → 98−6=92 | 2×6=12", "answer": 9212 },
+        { "problem": "88 × 97", "work": "deficits −12,−3 → 88−3=85 | 12×3=36", "answer": 8536 }
+      ],
+      "pitfalls": [
+        "The right part must be exactly 2 digits; if the deficit product exceeds 99 (e.g. 88×88 → 12×12=144), carry the hundreds into the left part.",
+        "Above 100 the 'deficits' are positive surpluses and you cross-ADD."
+      ],
+      "prerequisites": ["complement-subtraction"],
+      "drill": { "generator": "randint(86,99) * randint(86,99)", "constraints": "both near 100", "count": 10 },
+      "lesson": "lessons/mult-near-base-100.md"
+    },
+    {
+      "id": "vertically-crosswise-2digit",
+      "name": "Vertically and crosswise (general 2×2 multiplication)",
+      "tier": "pro",
+      "category": "multiplication",
+      "trigger": "Any 2-digit × 2-digit, when no special-case shortcut fits.",
+      "rule": "Units = right digits multiplied; tens = the cross-products added; hundreds = left digits multiplied. Carry left.",
+      "steps": [
+        "For (a b) × (c d): units = b×d.",
+        "Tens = a×d + b×c.",
+        "Hundreds = a×c.",
+        "Add the columns with carries: (a×c) | (a×d + b×c) | (b×d)."
+      ],
+      "examples": [
+        { "problem": "23 × 41", "work": "3×1=3 | 2×1+3×4=14 | 2×4=8 → 8|14|3", "answer": 943 },
+        { "problem": "31 × 12", "work": "1×2=2 | 3×2+1×1=7 | 3×1=3", "answer": 372 }
+      ],
+      "pitfalls": ["The middle (cross) column overflows often — carry diligently."],
+      "prerequisites": [],
+      "drill": { "generator": "randint(11,99) * randint(11,99)", "constraints": "", "count": 10 },
+      "lesson": "lessons/vertically-crosswise-2digit.md"
+    },
+    {
+      "id": "cube-root-perfect-cube",
+      "name": "Cube root of a perfect cube (in seconds)",
+      "tier": "pro",
+      "category": "roots",
+      "trigger": "You're given a perfect cube of a 2-digit number (up to 6 digits) and asked for its cube root.",
+      "rule": "The last digit comes from a fixed lookup; the tens digit is the largest cube that fits in the part before the final three digits.",
+      "steps": [
+        "Units digit: read the cube's last digit through the table (1→1, 8→2, 7→3, 4→4, 5→5, 6→6, 3→7, 2→8, 9→9, 0→0).",
+        "Chop off the last three digits; look at the front part.",
+        "Tens digit = the largest n where n³ ≤ that front part.",
+        "Answer = tens | units."
+      ],
+      "examples": [
+        { "problem": "∛50653", "work": "ends in 3 → 7; front 50, 3³=27≤50<64 → 3", "answer": 37 },
+        { "problem": "∛32768", "work": "ends in 8 → 2; front 32, 3³=27≤32 → 3", "answer": 32 },
+        { "problem": "∛804357", "work": "ends in 7 → 3; front 804, 9³=729≤804 → 9", "answer": 93 }
+      ],
+      "pitfalls": [
+        "Only works on exact perfect cubes — it assumes the input really is one.",
+        "Requires knowing cubes 1³…9³ cold; that's the hidden prerequisite."
+      ],
+      "prerequisites": [],
+      "drill": { "generator": "randint(10,99) ** 3", "constraints": "present the cube, ask the root", "count": 10 },
+      "source": "crawl: Brain Station — 'Cube Root of Any Number in 5 seconds'",
+      "lesson": "lessons/cube-root-perfect-cube.md"
+    }
+  ],
+  "edges": [
+    { "from": "complement-subtraction", "to": "mult-near-base-100", "type": "prerequisite-of" },
+    { "from": "doubling-halving", "to": "mult-by-5", "type": "prerequisite-of" },
+    { "from": "mult-by-11-2digit", "to": "vertically-crosswise-2digit", "type": "special-case-of" },
+    { "from": "square-ending-5", "to": "vertically-crosswise-2digit", "type": "special-case-of" },
+    { "from": "mult-near-base-100", "to": "vertically-crosswise-2digit", "type": "competes-with" },
+    { "from": "mult-by-5", "to": "doubling-halving", "type": "generalizes-to" }
+  ]
+}
