@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hone · double and halve</title>
+<!-- Reference visualization for skill `doubling-halving`. Self-contained; ?a=&b= deep-link the factors. -->
+<style>
+:root{--bg:#0e1117;--panel:#161b22;--ink:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--pop:#f0c674;--good:#56d364;--down:#f97583;--tile:#21262d;--tile-line:#30363d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 50% -10%,#1b2330,var(--bg));color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(560px,100%);background:var(--panel);border:1px solid var(--tile-line);border-radius:20px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1{margin:4px 0 2px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:150px;justify-content:center}
+.row{display:flex;align-items:center;gap:12px}
+.tile{min-width:74px;height:74px;border-radius:14px;background:var(--tile);border:2px solid var(--tile-line);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;transition:all .5s}
+.op{font-size:26px;color:var(--muted)}.hiH{border-color:var(--down);color:var(--down)}.hiD{border-color:var(--accent);color:var(--accent)}.good{border-color:var(--good);color:var(--good)}.pulse{animation:pulse .55s ease}@keyframes pulse{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.lab{font-size:13px;color:var(--muted);height:18px}
+.caption{min-height:48px;margin:18px 0 4px;text-align:center}.caption b{color:var(--pop)}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--tile-line);transition:background .3s}.dot.on{background:var(--accent)}
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:var(--accent);color:#04101f;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--tile-line)}
+input{width:72px;background:var(--tile);border:2px solid var(--tile-line);color:var(--ink);border-radius:12px;padding:10px;font-size:16px;text-align:center;font-weight:700}.controls label{color:var(--muted);font-size:14px}
+</style></head><body><div class="card">
+<div class="eyebrow">Hone · mental math</div><h1>Double one, halve the other</h1>
+<div class="sub">The product never changes — repeat until one side is easy.</div>
+<div class="stage" id="stage"></div>
+<div class="caption" id="cap">Press <b>Play</b> to watch the trick.</div>
+<div class="progress" id="prog"></div>
+<div class="controls"><input type="number" id="a" value="14"/><label>×</label><input type="number" id="b" value="35"/>
+<button id="play">▶ Play</button><button class="ghost" id="replay">↻ Replay</button></div>
+</div><script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let busy=0;const prog=$('#prog');
+function chain(a,b){const s=[[a,b]];let g=0;while(g++<6){
+ if(a%2===0&&b%10!==0){a/=2;b*=2;} else if(b%2===0&&a%10!==0){b/=2;a*=2;} else break;
+ s.push([a,b]); if(a%10===0||b%10===0)break;} return s;}
+function dots(n){prog.innerHTML='';for(let i=0;i<n;i++)prog.appendChild(Object.assign(document.createElement('div'),{className:'dot'}));}
+const setStep=i=>[...prog.children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+const A=()=>Math.max(2,parseInt($('#a').value||14,10)),B=()=>Math.max(2,parseInt($('#b').value||35,10));
+function show(a,b,cls=''){$('#stage').innerHTML=`<div class="row"><div class="tile ${cls}" id="ta">${a}</div><span class="op">×</span><div class="tile ${cls}" id="tb">${b}</div></div><div class="lab" id="lab"></div>`;}
+function render(){show(A(),B());dots(2);setStep(-1);}
+async function run(){if(busy)return;busy=1;const a0=A(),b0=B();$('#a').value=a0;$('#b').value=b0;
+ const seq=chain(a0,b0),prod=a0*b0;dots(seq.length+1);
+ show(a0,b0);setStep(0);$('#cap').innerHTML=`Start with <b>${a0} × ${b0}</b>.`;await sleep(1100);
+ for(let i=1;i<seq.length;i++){const[pa,pb]=seq[i-1],[a,b]=seq[i];setStep(i);
+  const halvedA=a<pa;show(a,b);
+  $('#ta').classList.add(halvedA?'hiH':'hiD');$('#tb').classList.add(halvedA?'hiD':'hiH');
+  $('#ta').classList.add('pulse');$('#tb').classList.add('pulse');
+  $('#lab').textContent=halvedA?`halve ${pa}→${a},  double ${pb}→${b}`:`halve ${pb}→${b},  double ${pa}→${a}`;
+  $('#cap').innerHTML=`Rebalance → <b>${a} × ${b}</b>.`;await sleep(1400);}
+ setStep(seq.length);const[fa,fb]=seq[seq.length-1];show(fa,fb,'good');
+ $('#cap').innerHTML=`<b>${a0} × ${b0} = ${prod}</b> ✓`;busy=0;}
+$('#play').onclick=run;$('#replay').onclick=()=>!busy&&run();$('#a').onchange=$('#b').onchange=()=>!busy&&render();
+const q=new URLSearchParams(location.search);if(q.get('a'))$('#a').value=q.get('a');if(q.get('b'))$('#b').value=q.get('b');render();
+</script></body></html>

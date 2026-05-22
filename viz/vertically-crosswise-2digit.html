@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hone · vertically and crosswise</title>
+<!-- Reference visualization for skill `vertically-crosswise-2digit`. Self-contained; ?a=&b= deep-link the 2-digit factors. -->
+<style>
+:root{--bg:#0e1117;--panel:#161b22;--ink:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--pop:#f0c674;--good:#56d364;--cross:#d2a8ff;--tile:#21262d;--tile-line:#30363d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 50% -10%,#1b2330,var(--bg));color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(560px,100%);background:var(--panel);border:1px solid var(--tile-line);border-radius:20px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1{margin:4px 0 2px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:170px;justify-content:center}
+.grid{display:grid;grid-template-columns:repeat(2,64px);gap:8px}
+.tile{width:64px;height:64px;border-radius:12px;background:var(--tile);border:2px solid var(--tile-line);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;transition:all .4s}
+.cols{display:flex;gap:10px;margin-top:6px}
+.chip{min-width:74px;padding:8px 10px;border-radius:12px;border:2px dashed var(--tile-line);text-align:center;font-weight:700;transition:all .4s}
+.chip small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.hU{border-color:var(--accent);color:var(--accent)}.hC{border-color:var(--cross);color:var(--cross)}.hH{border-color:var(--pop);color:var(--pop)}.solid{border-style:solid}
+.good{border-color:var(--good);color:var(--good);border-style:solid}.pulse{animation:pulse .5s ease}@keyframes pulse{0%{transform:scale(1)}45%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ans{font-size:40px;font-weight:800;color:var(--good);opacity:0;transition:opacity .5s}.ans.show{opacity:1}
+.caption{min-height:48px;margin:16px 0 4px;text-align:center}.caption b{color:var(--pop)}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--tile-line);transition:background .3s}.dot.on{background:var(--accent)}
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:var(--accent);color:#04101f;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--tile-line)}
+input{width:74px;background:var(--tile);border:2px solid var(--tile-line);color:var(--ink);border-radius:12px;padding:10px;font-size:16px;text-align:center;font-weight:700}.controls label{color:var(--muted);font-size:14px}
+</style></head><body><div class="card">
+<div class="eyebrow">Hone · pro</div><h1>Vertically &amp; crosswise</h1>
+<div class="sub">Units down, the cross in the middle, the left product up top.</div>
+<div class="stage" id="stage"></div>
+<div class="caption" id="cap">Press <b>Play</b> to watch the trick.</div>
+<div class="progress" id="prog"></div>
+<div class="controls"><input type="number" id="a" min="10" max="99" value="23"/><label>×</label><input type="number" id="b" min="10" max="99" value="41"/>
+<button id="play">▶ Play</button><button class="ghost" id="replay">↻ Replay</button></div>
+</div><script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const STEPS=5,prog=$('#prog');for(let i=0;i<STEPS;i++)prog.appendChild(Object.assign(document.createElement('div'),{className:'dot'}));
+const setStep=i=>[...prog.children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+const A=()=>Math.min(99,Math.max(10,parseInt($('#a').value||23,10))),B=()=>Math.min(99,Math.max(10,parseInt($('#b').value||41,10)));
+let busy=0;
+function frame(){return `<div class="grid">
+ <div class="tile" id="a1"></div><div class="tile" id="a0"></div>
+ <div class="tile" id="b1"></div><div class="tile" id="b0"></div></div>
+ <div class="cols">
+ <div class="chip" id="cH"><small>hundreds</small><span>·</span></div>
+ <div class="chip" id="cC"><small>cross (tens)</small><span>·</span></div>
+ <div class="chip" id="cU"><small>units</small><span>·</span></div></div>
+ <div class="ans" id="ans"></div>`;}
+function setDigits(a,b){const a1=(a/10|0),a0=a%10,b1=(b/10|0),b0=b%10;
+ $('#a1').textContent=a1;$('#a0').textContent=a0;$('#b1').textContent=b1;$('#b0').textContent=b0;return{a1,a0,b1,b0};}
+function render(){$('#stage').innerHTML=frame();setDigits(A(),B());setStep(-1);}
+async function run(){if(busy)return;busy=1;const a=A(),b=B();$('#a').value=a;$('#b').value=b;
+ $('#stage').innerHTML=frame();const{a1,a0,b1,b0}=setDigits(a,b);
+ const U=a0*b0,C=a1*b0+a0*b1,H=a1*b1,ans=a*b;
+ setStep(0);$('#cap').innerHTML=`Multiply <b>${a} × ${b}</b>, digit by digit.`;await sleep(1100);
+ setStep(1);$('#a0').classList.add('hU','pulse');$('#b0').classList.add('hU','pulse');
+ $('#cU').className='chip hU solid';$('#cU').querySelector('span').textContent=U;
+ $('#cap').innerHTML=`Units: <b>${a0} × ${b0} = ${U}</b>.`;await sleep(1300);
+ setStep(2);$('#a1').classList.add('hC');$('#b0').classList.add('hC');$('#a0').classList.add('hC');$('#b1').classList.add('hC');
+ $('#cC').className='chip hC solid pulse';$('#cC').querySelector('span').textContent=C;
+ $('#cap').innerHTML=`Cross: <b>${a1}×${b0} + ${a0}×${b1} = ${C}</b>.`;await sleep(1500);
+ setStep(3);$('#a1').classList.add('hH','pulse');$('#b1').classList.add('hH','pulse');
+ $('#cH').className='chip hH solid';$('#cH').querySelector('span').textContent=H;
+ $('#cap').innerHTML=`Hundreds: <b>${a1} × ${b1} = ${H}</b>.`;await sleep(1300);
+ setStep(4);['cH','cC','cU'].forEach(id=>$('#'+id).classList.add('good'));
+ $('#ans').textContent=`= ${ans}`;$('#ans').classList.add('show');
+ $('#cap').innerHTML=`Carry the columns together → <b>${ans}</b> ✓`;busy=0;}
+$('#play').onclick=run;$('#replay').onclick=()=>!busy&&run();$('#a').onchange=$('#b').onchange=()=>!busy&&render();
+const q=new URLSearchParams(location.search);if(q.get('a'))$('#a').value=q.get('a');if(q.get('b'))$('#b').value=q.get('b');render();
+</script></body></html>

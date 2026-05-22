@@ -32,6 +32,7 @@
       "pitfalls": ["If the number has a trailing 0, the 'last from 10' rule shifts to the last non-zero digit."],
       "prerequisites": [],
       "drill": { "generator": "10**k - randint(1, 10**k - 1)", "constraints": "k in 3..5", "count": 10 },
+      "viz": "viz/complement-subtraction.html",
       "lesson": "lessons/complement-subtraction.md"
     },
     {
@@ -53,6 +54,7 @@
       "pitfalls": ["Only halve the even factor; halving an odd number breaks the trick."],
       "prerequisites": [],
       "drill": { "generator": "choice([12,14,16,18,24,...]) * choice([15,25,35,45,5,50])", "constraints": "one even factor", "count": 10 },
+      "viz": "viz/doubling-halving.html",
       "lesson": "lessons/doubling-halving.md"
     },
     {
@@ -70,6 +72,7 @@
       "pitfalls": ["For odd numbers the halving leaves a .5 — e.g. 47 × 5 = 470 ÷ 2 = 235."],
       "prerequisites": ["doubling-halving"],
       "drill": { "generator": "randint(10, 999) * 5", "constraints": "", "count": 10 },
+      "viz": "viz/mult-by-5.html",
       "lesson": "lessons/mult-by-5.md"
     },
     {
@@ -107,6 +110,7 @@
       "pitfalls": ["Always append exactly two digits (25), not one."],
       "prerequisites": [],
       "drill": { "generator": "(10*randint(1,9)+5)**2", "constraints": "", "count": 10 },
+      "viz": "viz/square-ending-5.html",
       "lesson": "lessons/square-ending-5.md"
     },
     {
@@ -133,6 +137,7 @@
       ],
       "prerequisites": ["complement-subtraction"],
       "drill": { "generator": "randint(86,99) * randint(86,99)", "constraints": "both near 100", "count": 10 },
+      "viz": "viz/mult-near-base-100.html",
       "lesson": "lessons/mult-near-base-100.md"
     },
     {
@@ -155,6 +160,7 @@
       "pitfalls": ["The middle (cross) column overflows often — carry diligently."],
       "prerequisites": [],
       "drill": { "generator": "randint(11,99) * randint(11,99)", "constraints": "", "count": 10 },
+      "viz": "viz/vertically-crosswise-2digit.html",
       "lesson": "lessons/vertically-crosswise-2digit.md"
     },
     {
@@ -182,7 +188,36 @@
       "prerequisites": [],
       "drill": { "generator": "randint(10,99) ** 3", "constraints": "present the cube, ask the root", "count": 10 },
       "source": "crawl: Brain Station — 'Cube Root of Any Number in 5 seconds'",
+      "viz": "viz/cube-root-perfect-cube.html",
       "lesson": "lessons/cube-root-perfect-cube.md"
+    },
+    {
+      "id": "square-root-long-division",
+      "name": "Square root by hand (long-division method)",
+      "tier": "pro",
+      "category": "roots",
+      "trigger": "You need an exact square root by hand — works for any perfect square (and extends to decimals).",
+      "rule": "Pair the digits from the right; at each step double the answer-so-far, then find the digit d where (double | d) × d fits the running remainder.",
+      "steps": [
+        "Group the digits into pairs from the right (e.g. 5329 → 53 | 29).",
+        "First digit = largest n with n² ≤ the leftmost group; subtract n², bring down the next pair.",
+        "Double the answer-so-far to form a prefix; find the digit d where (prefix·10 + d) × d ≤ the current number.",
+        "Append d to the answer, subtract, bring down the next pair, and repeat until pairs run out.",
+        "Remainder 0 means it was a perfect square."
+      ],
+      "examples": [
+        { "problem": "√5329", "work": "53→7 (r4) | bring 29→429; 14_ ×_: 143×3=429", "answer": 73 },
+        { "problem": "√15876", "work": "1→1 | 58→2 (143... ) | 76→6", "answer": 126 },
+        { "problem": "√7056", "work": "70→8 (r6) | bring 56→656; 16_ ×_: 164×4=656", "answer": 84 }
+      ],
+      "pitfalls": [
+        "Both blanks in '(prefix | d) × d' must be the SAME digit d — that's the step people miss.",
+        "Always pair from the right; an odd digit count means the leftmost group is a single digit."
+      ],
+      "prerequisites": [],
+      "drill": { "generator": "randint(10,99) ** 2", "constraints": "present the square, ask the root", "count": 10 },
+      "source": "crawl: Brain Station — 'Crazy Math Trick to Find Square Root By Hand!' (transcript)",
+      "lesson": "lessons/square-root-long-division.md"
     }
   ],
   "edges": [

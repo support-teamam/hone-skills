@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hone · cube root in seconds</title>
+<!-- Reference visualization for skill `cube-root-perfect-cube`. Self-contained; ?r=NN deep-links the root (cube = r³ is shown to solve). -->
+<style>
+:root{--bg:#0e1117;--panel:#161b22;--ink:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--pop:#f0c674;--good:#56d364;--tile:#21262d;--tile-line:#30363d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 50% -10%,#1b2330,var(--bg));color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(580px,100%);background:var(--panel);border:1px solid var(--tile-line);border-radius:20px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1{margin:4px 0 2px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px;min-height:170px;justify-content:center}
+.num{display:flex;gap:6px}
+.d{min-width:42px;height:64px;border-radius:10px;background:var(--tile);border:2px solid var(--tile-line);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;transition:all .4s}
+.gFront{border-color:var(--pop)}.gBack{border-color:var(--accent)}
+.table{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.cell{width:34px;border-radius:8px;background:var(--tile);border:1px solid var(--tile-line);text-align:center;font-size:13px;padding:3px 0;transition:all .3s}
+.cell b{display:block;font-size:16px}.cell.on{border-color:var(--accent);color:var(--accent);background:#15233b}
+.res{display:flex;gap:8px;align-items:center}
+.rt{min-width:54px;height:64px;border-radius:12px;background:var(--tile);border:2px dashed var(--tile-line);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--muted);transition:all .4s}
+.rt.tens{border-color:var(--pop);color:var(--pop);border-style:solid}.rt.units{border-color:var(--accent);color:var(--accent);border-style:solid}.rt.good{border-color:var(--good);color:var(--good);border-style:solid}.pulse{animation:pulse .5s ease}@keyframes pulse{0%{transform:scale(1)}45%{transform:scale(1.15)}100%{transform:scale(1)}}
+.caption{min-height:48px;margin:16px 0 4px;text-align:center}.caption b{color:var(--pop)}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--tile-line);transition:background .3s}.dot.on{background:var(--accent)}
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:var(--accent);color:#04101f;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--tile-line)}
+input{width:74px;background:var(--tile);border:2px solid var(--tile-line);color:var(--ink);border-radius:12px;padding:10px;font-size:16px;text-align:center;font-weight:700}.controls label{color:var(--muted);font-size:14px}
+</style></head><body><div class="card">
+<div class="eyebrow">Hone · pro</div><h1>Cube root in seconds</h1>
+<div class="sub">Last digit from a lookup, tens digit from the largest cube that fits.</div>
+<div class="stage" id="stage"></div>
+<div class="caption" id="cap">Press <b>Play</b> to watch the trick.</div>
+<div class="progress" id="prog"></div>
+<div class="controls"><label>∛ of  (root</label><input type="number" id="r" min="10" max="99" value="37"/><label>)³</label>
+<button id="play">▶ Play</button><button class="ghost" id="replay">↻ Replay</button></div>
+</div><script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const STEPS=4,prog=$('#prog');for(let i=0;i<STEPS;i++)prog.appendChild(Object.assign(document.createElement('div'),{className:'dot'}));
+const setStep=i=>[...prog.children].forEach((d,k)=>d.classList.toggle('on',k<=i));
+const lastMap={0:0,1:1,8:2,7:3,4:4,5:5,6:6,3:7,2:8,9:9};
+const R=()=>Math.min(99,Math.max(10,parseInt($('#r').value||37,10)));let busy=0;
+function build(cube){const s=String(cube);
+ const digits=s.split('').map((c,i)=>`<div class="d ${i>=s.length-3?'gBack':'gFront'}" data-i="${i}">${c}</div>`).join('');
+ const cells=Object.keys(lastMap).sort((a,b)=>a-b).map(k=>`<div class="cell" id="cell${k}"><small>n³…${k}</small><b>${lastMap[k]}</b></div>`).join('');
+ $('#stage').innerHTML=`<div class="num">${digits}</div>
+  <div class="table" id="tbl">${cells}</div>
+  <div class="res"><div class="rt tensPH" id="tens">?</div><div class="rt unitsPH" id="units">?</div></div>`;
+ [...$('#tbl').children].forEach(c=>c.classList.remove('on'));
+}
+function render(){build(R()**3);setStep(-1);}
+async function run(){if(busy)return;busy=1;const r=R();$('#r').value=r;const cube=r**3,s=String(cube);
+ build(cube);const lastDigit=cube%10,units=lastMap[lastDigit],front=Math.floor(cube/1000);
+ let tens=0;for(let n=0;n<=9;n++)if(n**3<=front)tens=n;
+ setStep(0);$('#cap').innerHTML=`Find <b>∛${cube}</b>.`;await sleep(1100);
+ setStep(1);[...document.querySelectorAll('.d')].forEach((d,i)=>{if(i>=s.length-3)d.classList.add('pulse');});
+ $('#cap').innerHTML=`Look at the last digit: <b>${lastDigit}</b>.`;await sleep(1200);
+ $('#cell'+lastDigit).classList.add('on');$('#units').textContent=units;$('#units').className='rt units pulse';
+ $('#cap').innerHTML=`Lookup says a cube ending in <b>${lastDigit}</b> has a root ending in <b>${units}</b>.`;await sleep(1500);
+ setStep(2);[...document.querySelectorAll('.d')].forEach((d,i)=>{if(i<s.length-3)d.classList.add('pulse');});
+ $('#cap').innerHTML=`Chop the last 3 digits. The front is <b>${front}</b>.`;await sleep(1300);
+ $('#tens').textContent=tens;$('#tens').className='rt tens pulse';
+ $('#cap').innerHTML=`Largest cube ≤ ${front} is <b>${tens}³ = ${tens**3}</b> → tens digit <b>${tens}</b>.`;await sleep(1600);
+ setStep(3);$('#tens').className='rt good pulse';$('#units').className='rt good';
+ $('#cap').innerHTML=`<b>∛${cube} = ${tens*10+units}</b> ✓`;busy=0;}
+$('#play').onclick=run;$('#replay').onclick=()=>!busy&&run();$('#r').onchange=()=>!busy&&render();
+const q=new URLSearchParams(location.search).get('r');if(q)$('#r').value=q;render();
+</script></body></html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hone · square a number ending in 5</title>
+<!-- Reference visualization for skill `square-ending-5`. Self-contained; ?n=D deep-links the leading digit (number = D5). -->
+<style>
+:root{--bg:#0e1117;--panel:#161b22;--ink:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--pop:#f0c674;--good:#56d364;--tile:#21262d;--tile-line:#30363d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 50% -10%,#1b2330,var(--bg));color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(560px,100%);background:var(--panel);border:1px solid var(--tile-line);border-radius:20px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1{margin:4px 0 2px;font-size:22px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stage{display:flex;align-items:center;justify-content:center;gap:10px;min-height:150px;flex-wrap:wrap}
+.tile{min-width:62px;height:84px;padding:0 10px;border-radius:14px;background:var(--tile);border:2px solid var(--tile-line);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;transition:all .5s}
+.op{font-size:28px;color:var(--muted)}.hi{border-color:var(--accent);color:var(--accent)}.pop{border-color:var(--pop);color:var(--pop)}.good{border-color:var(--good);color:var(--good)}.fade{opacity:0;transform:scale(.6)}.pulse{animation:pulse .55s ease}@keyframes pulse{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.caption{min-height:48px;margin:18px 0 4px;text-align:center}.caption b{color:var(--pop)}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--tile-line);transition:background .3s}.dot.on{background:var(--accent)}
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{background:var(--accent);color:#04101f;border:0;border-radius:12px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.08)}button.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--tile-line)}
+input{width:80px;background:var(--tile);border:2px solid var(--tile-line);color:var(--ink);border-radius:12px;padding:10px;font-size:16px;text-align:center;font-weight:700}.controls label{color:var(--muted);font-size:14px}
+</style></head><body><div class="card">
+<div class="eyebrow">Hone · mental math</div><h1>Square a number ending in 5</h1>
+<div class="sub">Front part n, do n × (n+1), then write 25.</div>
+<div class="stage" id="stage"></div>
+<div class="caption" id="cap">Press <b>Play</b> to watch the trick.</div>
+<div class="progress" id="prog"></div>
+<div class="controls"><label>square of</label><input type="number" id="n" min="1" max="9" value="3"/><label>5  (i.e. n5²)</label>
+<button id="play">▶ Play</button><button class="ghost" id="replay">↻ Replay</button></div>
+</div><script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const STEPS=3,prog=$('#prog');for(let i=0;i<STEPS;i++)prog.appendChild(Object.assign(document.createElement('div'),{className:'dot'}));
+const dots=[...prog.children],setStep=i=>dots.forEach((d,k)=>d.classList.toggle('on',k<=i));
+const ND=()=>Math.min(9,Math.max(1,parseInt($('#n').value||'3',10)));let busy=0;
+function render(){const n=ND();$('#stage').innerHTML=`<div class="tile" id="num">${n}5</div><span class="op">²</span>`;setStep(-1);}
+async function run(){if(busy)return;busy=1;const n=ND();$('#n').value=n;const num=n*10+5,front=n*(n+1),ans=num*num;
+ $('#stage').innerHTML=`<div class="tile hi" id="num">${num}</div><span class="op">²</span>`;setStep(0);
+ $('#cap').innerHTML=`Square <b>${num}</b>. Drop the 5; the front is <b>${n}</b>.`;await sleep(1200);
+ setStep(1);$('#stage').innerHTML=`<div class="tile pop pulse" id="f">${front}</div><span class="op">|</span><div class="tile fade" id="t">25</div>`;
+ $('#cap').innerHTML=`n × (n+1) = <b>${n} × ${n+1} = ${front}</b>.`;await sleep(1300);
+ setStep(2);const t=$('#t');t.classList.remove('fade');t.classList.add('pop','pulse');
+ $('#cap').innerHTML=`Tack on <b>25</b>.`;await sleep(1100);
+ $('#f').className='tile good';$('#t').className='tile good';
+ $('#cap').innerHTML=`<b>${num}² = ${ans}</b> ✓`;busy=0;}
+$('#play').onclick=run;$('#replay').onclick=()=>!busy&&run();$('#n').onchange=()=>!busy&&render();
+const qp=new URLSearchParams(location.search).get('n');if(qp)$('#n').value=qp;render();
+</script></body></html>

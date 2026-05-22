@@ -27,6 +27,8 @@ mark the answer wrong.
 | `schema.json` | The contract every node must satisfy. |
 | `version.json` | Bump on every change; Pro clients poll it to know when to re-sync. |
 | `lessons/*.md` | One human-readable lesson per skill (review, editing, SEO). |
+| `viz/*.html` | Self-contained animated visualization per skill (embed in a WebView; accepts `?n=`/`?a=&b=`/`?r=` deep-links). |
+| `crawl/` | One-off source crawls + curated skill candidates (e.g. Brain Station). |
 
 ## Tiers
 
@@ -50,5 +52,6 @@ commit — wrong math in a teaching product is fatal.
 
 ## Status
 
-v0.1.0 — 7 seed skills across subtraction, multiplication, and squaring. All examples
-verified correct.
+v0.3.0 — 9 skills across subtraction, multiplication, squaring, and roots; 8 animated
+visualizations. Two skills (cube root, square-root-by-hand) crawled from Brain Station and
+verified. All examples machine-verified correct.
